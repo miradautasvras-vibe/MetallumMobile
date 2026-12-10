@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.MetallumMobile" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">#0A0A0A</item>
+        <item name="android:statusBarColor">#0A0A0A</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="colorPrimary">#D4A359</item>
+        <item name="colorSurface">#121212</item>
+    </style>
+</resources>
