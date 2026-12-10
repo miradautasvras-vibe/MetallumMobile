@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0A0A0A"
+    android:fitsSystemWindows="true">
+
+    <!-- Sticky Search Bar + Logo Invert + Theme Toggle -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp"
+        android:background="#121212">
+
+        <Spinner
+            android:id="@+id/searchTypeSpinner"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:backgroundTint="#D4A359" />
+
+        <EditText
+            android:id="@+id/searchInput"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="6dp"
+            android:background="#1E1E1E"
+            android:hint="Search Metal Archives..."
+            android:textColor="#EDEDED"
+            android:textColorHint="#888888"
+            android:textSize="14sp"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:imeOptions="actionSearch" />
+
+        <Button
+            android:id="@+id/btnGo"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="44dp"
+            android:text="Go"
+            android:textColor="#0A0A0A"
+            android:backgroundTint="#D4A359"
+            android:paddingHorizontal="10dp" />
+
+        <Button
+            android:id="@+id/btnInvertLogo"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:layout_marginStart="2dp"
+            android:text="◐"
+            android:textSize="18sp"
+            android:textColor="#888888"
+            android:contentDescription="Invert band logo" />
+
+        <Button
+            android:id="@+id/btnThemeToggle"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="38dp"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:layout_marginStart="2dp"
+            android:text="☾"
+            android:textSize="16sp"
+            android:textColor="#D4A359"
+            android:contentDescription="Toggle AMOLED or Classic theme" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:indeterminate="false"
+        android:max="100"
+        android:progressTint="#D4A359"
+        android:visibility="gone" />
+
+    <!-- Collapsible Rabbit-Hole Breadcrumb Trail -->
+    <LinearLayout
+        android:id="@+id/trailSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#101010"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/trailHeader"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:background="#161616">
+
+            <TextView
+                android:id="@+id/trailSummaryText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Trail"
+                android:textColor="#B8B8B8"
+                android:textSize="12sp"
+                android:singleLine="true"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/btnClearTrail"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="Clear"
+                android:textColor="#888888"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/trailToggleIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingStart="6dp"
+                android:text="▲"
+                android:textColor="#D4A359"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/trailScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
+
+            <LinearLayout
+                android:id="@+id/trailContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical" />
+        </HorizontalScrollView>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#222222" />
+    </LinearLayout>
+
+    <!-- Smart WebView -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#0A0A0A" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Native Bottom Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:background="#121212"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/btnRandom"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="Rand"
+            android:textSize="12sp"
+            android:textColor="#EDEDED" />
+
+        <Button
+            android:id="@+id/btnBookmark"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="☆ Save"
+            android:textSize="12sp"
+            android:textColor="#D4A359" />
+
+        <Button
+            android:id="@+id/btnSavedList"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="List"
+            android:textSize="12sp"
+            android:textColor="#EDEDED" />
+
+        <Button
+            android:id="@+id/btnBandcamp"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="BC"
+            android:textSize="12sp"
+            android:textColor="#629AA9" />
+
+        <Button
+            android:id="@+id/btnYouTube"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="YT"
+            android:textSize="12sp"
+            android:textColor="#FF5252" />
+
+        <Button
+            android:id="@+id/btnSpotify"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingHorizontal="2dp"
+            android:text="SP"
+            android:textSize="12sp"
+            android:textColor="#1DB954" />
+    </LinearLayout>
+</LinearLayout>
