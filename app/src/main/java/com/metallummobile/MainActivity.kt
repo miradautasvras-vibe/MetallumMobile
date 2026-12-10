@@ -167,6 +167,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyViewportMode() {
+        // Mobile AMOLED mode locks layout to phone screen width; Classic MA allows desktop overview zoom
+        webView.settings.useWideViewPort = !useAmoledTheme
+        webView.settings.loadWithOverviewMode = !useAmoledTheme
+    }
+
     private fun setupSearchControls() {
         val adapter = ArrayAdapter(
             this,
@@ -225,14 +231,11 @@ class MainActivity : AppCompatActivity() {
             useAmoledTheme = !useAmoledTheme
             prefs.edit().putBoolean(amoledThemeKey, useAmoledTheme).apply()
             updateThemeToggleButtonUI()
+            applyViewportMode()
+            webView.reload()
 
-            if (useAmoledTheme) {
-                injectMobileDarkTheme()
-                Toast.makeText(this, "Theme: AMOLED Dark", Toast.LENGTH_SHORT).show()
-            } else {
-                removeMobileDarkTheme()
-                Toast.makeText(this, "Theme: Classic Metal Archives", Toast.LENGTH_SHORT).show()
-            }
+            val msg = if (useAmoledTheme) "Theme: Mobile AMOLED" else "Theme: Classic Desktop"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -241,19 +244,6 @@ class MainActivity : AppCompatActivity() {
         btnThemeToggle.setTextColor(
             Color.parseColor(if (useAmoledTheme) "#D4A359" else "#888888")
         )
-    }
-
-    private fun removeMobileDarkTheme() {
-        val js = """
-            (function() {
-                var style = document.getElementById('ma-mobile-amoled');
-                if (style) style.remove();
-                var meta = document.getElementById('ma-mobile-viewport');
-                if (meta) meta.remove();
-                document.documentElement.classList.remove('ma-invert-logos');
-            })();
-        """.trimIndent()
-        webView.evaluateJavascript(js, null)
     }
 
     private fun setupBreadcrumbControls() {
@@ -406,12 +396,11 @@ class MainActivity : AppCompatActivity() {
         settings.domStorageEnabled = true
         settings.databaseEnabled = true
         settings.allowFileAccess = true
-        settings.useWideViewPort = true
-        settings.loadWithOverviewMode = true
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         settings.userAgentString = settings.userAgentString.replace("; wv", "")
+        applyViewportMode()
         updateCacheMode()
 
         CookieManager.getInstance().apply {
@@ -460,49 +449,123 @@ class MainActivity : AppCompatActivity() {
 
     private fun injectMobileDarkTheme() {
         val css = """
+            * {
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
             html, body {
                 background: #0A0A0A !important;
                 background-image: none !important;
                 color: #E2E2E2 !important;
-                max-width: 100vw !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 overflow-x: hidden !important;
                 font-family: -apple-system, Roboto, sans-serif !important;
                 font-size: 15px !important;
-                line-height: 1.45 !important;
+                line-height: 1.5 !important;
             }
-            #header, #left_col, .ui-tabs-nav + br {
+            /* Hide desktop header, left sidebar, and footer clutter */
+            #header, #left_col, #footer, .ui-tabs-nav + br {
                 display: none !important;
             }
-            #wrapper, #content_wrapper, #band_content, #album_content, #label_content {
+            /* Flatten desktop columns, clear floats, and unlock fixed heights */
+            #wrapper, #content_wrapper, #right_col,
+            #band_content, #album_content, #label_content, #artist_content,
+            #album_all, #band_all, #news, #latest, #upcoming, #search_results {
                 width: 100% !important;
                 min-width: 0 !important;
-                max-width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 margin: 0 !important;
                 padding: 8px !important;
-                box-sizing: border-box !important;
                 background: #0A0A0A !important;
                 float: none !important;
+                clear: both !important;
                 position: static !important;
+                top: auto !important;
+                left: auto !important;
+                right: auto !important;
+                bottom: auto !important;
             }
-            #band_sidebar, #album_sidebar {
+            /* Keep cover art and band photo in normal vertical flow */
+            #band_sidebar, #album_sidebar, #label_sidebar,
+            .album_img, .band_img, #cover {
+                display: block !important;
                 width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 float: none !important;
+                clear: both !important;
+                position: static !important;
+                top: auto !important;
+                left: auto !important;
                 margin: 0 0 12px 0 !important;
+                padding: 0 !important;
                 text-align: center !important;
+                overflow: visible !important;
             }
-            #band_info, #album_info, #band_stats, #album_stats {
+            /* Cards: unlock fixed height so metadata never spills out the bottom */
+            #band_info, #album_info, #band_stats, #album_stats, #label_info,
+            .ui-tabs, .ui-tabs-panel {
+                display: block !important;
                 width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 float: none !important;
+                clear: both !important;
+                position: relative !important;
+                top: auto !important;
+                left: auto !important;
                 background: #141414 !important;
                 border: 1px solid #262626 !important;
                 border-radius: 8px !important;
-                padding: 10px !important;
-                margin-bottom: 12px !important;
-                box-sizing: border-box !important;
+                padding: 12px !important;
+                margin: 0 0 12px 0 !important;
+                overflow: visible !important;
+            }
+            /* Convert squished 4-column desktop metadata into a clean 2-column grid */
+            #album_info .float_left, #album_info .float_right,
+            #band_stats .float_left, #band_stats .float_right,
+            #label_info .float_left, #label_info .float_right,
+            #album_info dl, #band_stats dl, #label_info dl {
+                float: none !important;
+                clear: both !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 0 4px 0 !important;
+                padding: 0 !important;
+                display: grid !important;
+                grid-template-columns: 115px 1fr !important;
+                gap: 4px 10px !important;
+                align-items: start !important;
+            }
+            #album_info dt, #album_info dd,
+            #band_stats dt, #band_stats dd,
+            #label_info dt, #label_info dd {
+                float: none !important;
+                width: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 2px 0 !important;
+                position: static !important;
+                text-align: left !important;
+            }
+            #album_info dt, #band_stats dt, #label_info dt {
+                color: #9A9A9A !important;
+            }
+            #album_info dd, #band_stats dd, #label_info dd {
+                color: #EDEDED !important;
             }
             a { color: #D4A359 !important; }
             a:visited { color: #A67F45 !important; }
             .band_name_img img {
+                display: block !important;
+                margin: 0 auto 8px auto !important;
                 max-width: 92% !important;
                 height: auto !important;
                 filter: drop-shadow(0 0 4px rgba(255,255,255,0.45)) !important;
@@ -511,23 +574,35 @@ class MainActivity : AppCompatActivity() {
             html.ma-invert-logos #logo img {
                 filter: invert(1) hue-rotate(180deg) !important;
             }
-            .band_img img, .album_img img {
-                max-width: 85% !important;
+            .band_img img, .album_img img, #cover img {
+                display: block !important;
+                margin: 0 auto !important;
+                width: auto !important;
+                max-width: 82% !important;
                 height: auto !important;
+                max-height: 360px !important;
+                object-fit: contain !important;
                 border-radius: 6px !important;
             }
-            table.display, table.table_lyrics {
+            /* Keep tabs and tracklist on a solid background below the cover art */
+            #album_tabs, #band_tabs, #artist_tabs, #label_tabs {
+                background: #0A0A0A !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            table {
                 display: block !important;
                 width: 100% !important;
                 overflow-x: auto !important;
                 background: #111111 !important;
                 border-collapse: collapse !important;
             }
-            table.display th, table.display td, table.table_lyrics td {
+            table th, table td {
                 padding: 8px 6px !important;
                 border-bottom: 1px solid #222222 !important;
                 background: transparent !important;
                 color: #E2E2E2 !important;
+                white-space: normal !important;
             }
             .ui-tabs .ui-tabs-nav {
                 display: flex !important;
@@ -535,12 +610,15 @@ class MainActivity : AppCompatActivity() {
                 gap: 4px !important;
                 background: #121212 !important;
                 border: none !important;
-                padding: 4px !important;
+                padding: 6px !important;
+                margin-bottom: 8px !important;
             }
             .ui-tabs .ui-tabs-nav li {
                 background: #1E1E1E !important;
                 border: 1px solid #333 !important;
                 border-radius: 6px !important;
+                float: none !important;
+                margin: 0 !important;
             }
             .ui-tabs .ui-tabs-nav li.ui-tabs-active {
                 background: #2C2418 !important;
