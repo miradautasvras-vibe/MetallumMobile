@@ -509,8 +509,7 @@ class MainActivity : AppCompatActivity() {
                 overflow: visible !important;
             }
             /* Cards: unlock fixed height so metadata never spills out the bottom */
-            #band_info, #album_info, #band_stats, #album_stats, #label_info,
-            .ui-tabs, .ui-tabs-panel {
+            #band_info, #album_info, #band_stats, #album_stats, #label_info {
                 display: block !important;
                 width: 100% !important;
                 height: auto !important;
@@ -527,6 +526,27 @@ class MainActivity : AppCompatActivity() {
                 padding: 12px !important;
                 margin: 0 0 12px 0 !important;
                 overflow: visible !important;
+            }
+            /* Style tabs and panels without overriding jQuery UI's display: none */
+            .ui-tabs, .ui-tabs-panel {
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                float: none !important;
+                clear: both !important;
+                position: relative !important;
+                top: auto !important;
+                left: auto !important;
+                background: #141414 !important;
+                border: 1px solid #262626 !important;
+                border-radius: 8px !important;
+                padding: 12px !important;
+                margin: 0 0 12px 0 !important;
+                overflow: visible !important;
+            }
+            .ui-tabs-hide, .ui-tabs-panel[aria-hidden="true"] {
+                display: none !important;
             }
             /* Convert squished 4-column desktop metadata into a clean 2-column grid */
             #album_info .float_left, #album_info .float_right,
@@ -619,6 +639,10 @@ class MainActivity : AppCompatActivity() {
                 border-radius: 6px !important;
                 float: none !important;
                 margin: 0 !important;
+            }
+            .ui-tabs .ui-tabs-nav li a {
+                display: block !important;
+                padding: 6px 10px !important;
             }
             .ui-tabs .ui-tabs-nav li.ui-tabs-active {
                 background: #2C2418 !important;
