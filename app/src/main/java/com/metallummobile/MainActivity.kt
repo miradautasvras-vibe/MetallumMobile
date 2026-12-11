@@ -155,8 +155,7 @@ class MainActivity : AppCompatActivity() {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun updateCacheMode() {
@@ -168,7 +167,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyViewportMode() {
-        // Mobile AMOLED mode locks layout to phone screen width; Classic MA allows desktop overview zoom
         webView.settings.useWideViewPort = !useAmoledTheme
         webView.settings.loadWithOverviewMode = !useAmoledTheme
     }
@@ -268,6 +266,7 @@ class MainActivity : AppCompatActivity() {
         val (category, accentHex) = when {
             cleanUrl.contains("/bands/") -> "B" to "#D4A359"
             cleanUrl.contains("/albums/") -> "A" to "#C8C8C8"
+            cleanUrl.contains("/reviews/") -> "R" to "#9C89B8"
             cleanUrl.contains("/artists/") -> "M" to "#629AA9"
             cleanUrl.contains("/labels/") -> "L" to "#C97B63"
             else -> return
@@ -335,6 +334,7 @@ class MainActivity : AppCompatActivity() {
             val isActive = index == activeTrailIndex
             val pill = TextView(this).apply {
                 text = "${step.category} · ${step.title}"
+                maxLines = 1
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setTextColor(
                     if (isActive) Color.parseColor("#FFFFFF") else Color.parseColor("#CCCCCC")
@@ -464,24 +464,31 @@ class MainActivity : AppCompatActivity() {
                 overflow-x: hidden !important;
                 font-family: -apple-system, Roboto, sans-serif !important;
                 font-size: 15px !important;
-                line-height: 1.5 !important;
+                line-height: 1.55 !important;
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+                hyphens: none !important;
             }
             /* Hide desktop header, left sidebar, and footer clutter */
             #header, #left_col, #footer, .ui-tabs-nav + br {
                 display: none !important;
             }
-            /* Flatten desktop columns, clear floats, and unlock fixed heights */
-            #wrapper, #content_wrapper, #right_col,
+            /* Flatten desktop columns, clear floats, strip sidebar margins, unlock heights */
+            #wrapper, #content_wrapper, #content_wrapper > div, #right_col,
             #band_content, #album_content, #label_content, #artist_content,
-            #album_all, #band_all, #news, #latest, #upcoming, #search_results {
+            #review_content, #album_reviews, #band_reviews,
+            #album_all, #band_all, #artist_all, #label_all,
+            #news, #latest, #upcoming, #search_results {
                 width: 100% !important;
                 min-width: 0 !important;
+                max-width: 100% !important;
                 height: auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
                 margin: 0 !important;
                 padding: 8px !important;
                 background: #0A0A0A !important;
+                background-image: none !important;
                 float: none !important;
                 clear: both !important;
                 position: static !important;
@@ -490,8 +497,78 @@ class MainActivity : AppCompatActivity() {
                 right: auto !important;
                 bottom: auto !important;
             }
+            /* Band & album titles: responsive size, full width, never chop words mid-letter */
+            h1.band_name, h1.album_name, h2.band_name {
+                display: block !important;
+                width: 100% !important;
+                float: none !important;
+                clear: both !important;
+                font-size: clamp(20px, 6vw, 28px) !important;
+                line-height: 1.25 !important;
+                margin: 0 0 8px 0 !important;
+                padding: 0 !important;
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+                hyphens: none !important;
+            }
+            /* Keep desktop report/back buttons out of the title's horizontal space */
+            .tool_strip, #band_info .tool_strip, #album_info .tool_strip {
+                position: static !important;
+                float: none !important;
+                display: flex !important;
+                justify-content: flex-end !important;
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+                width: 100% !important;
+                margin: 0 0 6px 0 !important;
+            }
+            /* Dedicated review cards: full width, dark card, clean spacing */
+            .reviewBox, .album_review_box {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                height: auto !important;
+                margin: 0 0 14px 0 !important;
+                padding: 12px !important;
+                background: #141414 !important;
+                background-image: none !important;
+                border: 1px solid #262626 !important;
+                border-radius: 8px !important;
+                float: none !important;
+                clear: both !important;
+                position: static !important;
+            }
+            .reviewBox > div, .reviewTitle, .reviewContent {
+                width: 100% !important;
+                min-width: 0 !important;
+                height: auto !important;
+                margin: 0 0 8px 0 !important;
+                padding: 0 !important;
+                background: transparent !important;
+                background-image: none !important;
+                float: none !important;
+                clear: both !important;
+                position: static !important;
+                text-align: left !important;
+            }
+            .reviewTitle {
+                font-size: 16px !important;
+                font-weight: 700 !important;
+                color: #D4A359 !important;
+                line-height: 1.35 !important;
+                word-break: normal !important;
+                overflow-wrap: break-word !important;
+            }
+            .reviewContent {
+                font-size: 15px !important;
+                line-height: 1.6 !important;
+                color: #E2E2E2 !important;
+                white-space: normal !important;
+                word-break: normal !important;
+                overflow-wrap: break-word !important;
+            }
             /* Keep cover art and band photo in normal vertical flow */
-            #band_sidebar, #album_sidebar, #label_sidebar,
+            #band_sidebar, #album_sidebar, #label_sidebar, #review_sidebar,
             .album_img, .band_img, #cover {
                 display: block !important;
                 width: 100% !important;
@@ -508,7 +585,7 @@ class MainActivity : AppCompatActivity() {
                 text-align: center !important;
                 overflow: visible !important;
             }
-            /* Cards: unlock fixed height so metadata never spills out the bottom */
+            /* Metadata cards */
             #band_info, #album_info, #band_stats, #album_stats, #label_info {
                 display: block !important;
                 width: 100% !important;
@@ -521,13 +598,14 @@ class MainActivity : AppCompatActivity() {
                 top: auto !important;
                 left: auto !important;
                 background: #141414 !important;
+                background-image: none !important;
                 border: 1px solid #262626 !important;
                 border-radius: 8px !important;
                 padding: 12px !important;
                 margin: 0 0 12px 0 !important;
                 overflow: visible !important;
             }
-            /* Style tabs and panels without overriding jQuery UI's display: none */
+            /* Tabs and panels: do NOT override display so JS/jQuery UI controls visibility */
             .ui-tabs, .ui-tabs-panel {
                 width: 100% !important;
                 height: auto !important;
@@ -539,16 +617,18 @@ class MainActivity : AppCompatActivity() {
                 top: auto !important;
                 left: auto !important;
                 background: #141414 !important;
+                background-image: none !important;
                 border: 1px solid #262626 !important;
                 border-radius: 8px !important;
                 padding: 12px !important;
                 margin: 0 0 12px 0 !important;
-                overflow: visible !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
             }
-            .ui-tabs-hide, .ui-tabs-panel[aria-hidden="true"] {
+            .ui-tabs-hide {
                 display: none !important;
             }
-            /* Convert squished 4-column desktop metadata into a clean 2-column grid */
+            /* Clean 2-column grid for metadata */
             #album_info .float_left, #album_info .float_right,
             #band_stats .float_left, #band_stats .float_right,
             #label_info .float_left, #label_info .float_right,
@@ -574,6 +654,8 @@ class MainActivity : AppCompatActivity() {
                 padding: 2px 0 !important;
                 position: static !important;
                 text-align: left !important;
+                word-break: normal !important;
+                overflow-wrap: break-word !important;
             }
             #album_info dt, #band_stats dt, #label_info dt {
                 color: #9A9A9A !important;
@@ -604,30 +686,53 @@ class MainActivity : AppCompatActivity() {
                 object-fit: contain !important;
                 border-radius: 6px !important;
             }
-            /* Keep tabs and tracklist on a solid background below the cover art */
             #album_tabs, #band_tabs, #artist_tabs, #label_tabs {
                 background: #0A0A0A !important;
                 border: none !important;
                 padding: 0 !important;
             }
-            table {
-                display: block !important;
+            /* Real table layout inside horizontal scroll wrappers so band names never truncate mid-word */
+            .dataTables_wrapper, .ma-table-wrap {
                 width: 100% !important;
+                max-width: 100% !important;
                 overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            table, thead, tbody, tfoot, tr, th, td {
+                max-width: none !important;
+            }
+            table {
+                display: table !important;
+                width: 100% !important;
+                table-layout: auto !important;
                 background: #111111 !important;
                 border-collapse: collapse !important;
             }
             table th, table td {
-                padding: 8px 6px !important;
+                padding: 8px 8px !important;
                 border-bottom: 1px solid #222222 !important;
                 background: transparent !important;
                 color: #E2E2E2 !important;
                 white-space: normal !important;
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+                hyphens: none !important;
+                vertical-align: top !important;
+            }
+            table td a, table th a {
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+                hyphens: none !important;
+            }
+            table.display td:first-child,
+            table.discog td:first-child,
+            #searchResults td:first-child {
+                min-width: 140px !important;
             }
             .ui-tabs .ui-tabs-nav {
                 display: flex !important;
                 flex-wrap: wrap !important;
-                gap: 4px !important;
+                gap: 6px !important;
                 background: #121212 !important;
                 border: none !important;
                 padding: 6px !important;
@@ -642,9 +747,11 @@ class MainActivity : AppCompatActivity() {
             }
             .ui-tabs .ui-tabs-nav li a {
                 display: block !important;
-                padding: 6px 10px !important;
+                padding: 8px 12px !important;
+                text-decoration: none !important;
             }
-            .ui-tabs .ui-tabs-nav li.ui-tabs-active {
+            .ui-tabs .ui-tabs-nav li.ui-tabs-active,
+            .ui-tabs .ui-tabs-nav li.ui-state-active {
                 background: #2C2418 !important;
                 border-color: #D4A359 !important;
             }
@@ -664,11 +771,97 @@ class MainActivity : AppCompatActivity() {
                     meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=3.0';
                     document.head.appendChild(meta);
                 }
-                if (!document.getElementById('ma-mobile-amoled')) {
+                var existingStyle = document.getElementById('ma-mobile-amoled');
+                if (!existingStyle) {
                     var style = document.createElement('style');
                     style.id = 'ma-mobile-amoled';
                     style.innerHTML = '$css';
                     document.head.appendChild(style);
+                } else {
+                    existingStyle.innerHTML = '$css';
+                }
+
+                /* Wrap non-DataTables tables in a clean horizontal scroll container */
+                function wrapLooseTables() {
+                    var tables = document.querySelectorAll('table');
+                    for (var t = 0; t < tables.length; t++) {
+                        var tbl = tables[t];
+                        var parent = tbl.parentElement;
+                        if (parent && !parent.classList.contains('ma-table-wrap') && !tbl.closest('.dataTables_wrapper')) {
+                            var wrap = document.createElement('div');
+                            wrap.className = 'ma-table-wrap';
+                            parent.insertBefore(wrap, tbl);
+                            wrap.appendChild(tbl);
+                        }
+                    }
+                }
+                wrapLooseTables();
+
+                /* Reliable tab-switching fallback for inline and AJAX jQuery UI tabs */
+                if (!window.__maTabHelperAttached) {
+                    window.__maTabHelperAttached = true;
+                    document.addEventListener('click', function(ev) {
+                        var li = ev.target.closest('.ui-tabs-nav li');
+                        if (!li) return;
+                        var link = li.querySelector('a');
+                        if (!link) return;
+                        var tabsRoot = li.closest('.ui-tabs');
+                        if (!tabsRoot) return;
+
+                        var rawHref = link.getAttribute('href') || '';
+                        var navUl = li.parentElement;
+
+                        setTimeout(function() {
+                            var targetPanel = null;
+                            var isHashTab = rawHref.indexOf('#') === 0 && rawHref.length > 1;
+                            if (isHashTab) {
+                                targetPanel = document.getElementById(rawHref.substring(1));
+                            } else {
+                                var panelId = li.getAttribute('aria-controls') || link.getAttribute('aria-controls');
+                                if (panelId) {
+                                    targetPanel = document.getElementById(panelId);
+                                }
+                            }
+                            if (!targetPanel) return;
+
+                            if (navUl) {
+                                var siblings = navUl.children;
+                                for (var i = 0; i < siblings.length; i++) {
+                                    siblings[i].classList.remove('ui-tabs-active', 'ui-state-active', 'ui-tabs-selected');
+                                }
+                                li.classList.add('ui-tabs-active', 'ui-state-active');
+                            }
+
+                            var allPanels = tabsRoot.querySelectorAll('.ui-tabs-panel');
+                            for (var j = 0; j < allPanels.length; j++) {
+                                var p = allPanels[j];
+                                if (p.closest('.ui-tabs') === tabsRoot && p !== targetPanel) {
+                                    p.classList.add('ui-tabs-hide');
+                                    p.style.display = 'none';
+                                    p.setAttribute('aria-hidden', 'true');
+                                }
+                            }
+
+                            targetPanel.classList.remove('ui-tabs-hide');
+                            targetPanel.style.display = 'block';
+                            targetPanel.setAttribute('aria-hidden', 'false');
+
+                            if (!isHashTab && rawHref.indexOf('http') === 0 && targetPanel.textContent.trim().length === 0) {
+                                targetPanel.innerHTML = '<div style="padding:12px;color:#9A9A9A;">Loading...</div>';
+                                fetch(rawHref, { credentials: 'same-origin' })
+                                    .then(function(r) { return r.text(); })
+                                    .then(function(html) {
+                                        targetPanel.innerHTML = html;
+                                        wrapLooseTables();
+                                    })
+                                    .catch(function() {
+                                        targetPanel.innerHTML = '<div style="padding:12px;color:#C97B63;">Could not load tab content.</div>';
+                                    });
+                            } else {
+                                wrapLooseTables();
+                            }
+                        }, 120);
+                    }, false);
                 }
             })();
         """.trimIndent()
